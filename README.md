@@ -1,4 +1,4 @@
-# ParqClean — Turkish Text Cleaning for Parquet and Hugging Face Datasets
+# ParqClean: Turkish Text Cleaning for Parquet and Hugging Face Datasets
 
 **English** | [Türkçe](README.tr.md)
 
@@ -165,7 +165,7 @@ The tool asks the following (prompts are in Turkish; the value in brackets is th
 
 | Prompt | Meaning | Default |
 | --- | --- | --- |
-| `Girdi (yerel yol / glob / HF repo id / HF URL)` | Input: local path, glob, HF repo id or URL | — |
+| `Girdi (yerel yol / glob / HF repo id / HF URL)` | Input: local path, glob, HF repo id or URL | none |
 | `HF glob deseni` | Glob used inside a folder | `**/*.parquet` |
 | `Çıkış Parquet dosyası` | Output Parquet file | `clean.parquet` |
 | `Ayrıca JSONL çıksın mı?` | JSONL output file (empty = disabled) | `clean.jsonl` |
@@ -323,7 +323,7 @@ parqclean/
 
 ## License
 
-Released under the [MIT](LICENSE) license — free to use, modify and distribute, including commercially, as long as the license and copyright notice are kept.
+Released under the [MIT](LICENSE) license. You can use, modify and distribute it freely, including commercially, as long as the license and copyright notice are kept.
 
 ---
 

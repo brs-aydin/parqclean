@@ -1,4 +1,4 @@
-# ParqClean — Parquet ve Hugging Face Veri Setleri için Türkçe Metin Temizleme Aracı
+# ParqClean: Parquet ve Hugging Face Veri Setleri için Türkçe Metin Temizleme Aracı
 
 [English](README.md) | **Türkçe**
 
