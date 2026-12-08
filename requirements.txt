@@ -1,0 +1,5 @@
+pyarrow>=14.0
+# Opsiyonel: mojibake (bozuk karakter kodlaması) düzeltme
+ftfy>=6.1
+# Opsiyonel: Hugging Face dataset'lerini doğrudan girdi olarak kullanmak için
+huggingface_hub>=0.20

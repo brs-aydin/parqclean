@@ -1,0 +1,9 @@
+# Üretilen çıktılar
+*.parquet
+*.jsonl
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
