@@ -134,6 +134,9 @@ Her satır için sırasıyla:
 **Gereksinimler:** Python 3.10 veya üzeri.
 
 ```bash
+git clone https://github.com/brs-aydin/parqclean.git
+cd parqclean
+
 python -m venv .venv
 # Windows:
 .venv\Scripts\activate
@@ -243,7 +246,7 @@ ds = load_dataset("parquet", data_files="clean.parquet")["train"]
 
 ## CommonCrawler ile birlikte kullanım
 
-ParqClean, kardeş proje **CommonCrawler** ile uçtan uca bir Türkçe korpus hattı oluşturur:
+ParqClean, kardeş proje **[CommonCrawler](https://github.com/brs-aydin/commoncrawler)** ile uçtan uca bir Türkçe korpus hattı oluşturur:
 
 ```mermaid
 flowchart LR
@@ -304,7 +307,7 @@ Parquet çıktısı Hugging Face `datasets`, pandas, Polars, DuckDB ve Apache Sp
 
 ## English summary
 
-**ParqClean** is an interactive Python CLI that cleans text columns in large **Parquet** files or **Hugging Face datasets** for **LLM / NLP training**, with a focus on **Turkish**. It previews the schema, lets you pick and concatenate columns, then streams every row through: Unicode NFKC normalization, HTML stripping, mojibake repair (`ftfy` + re-decoding), and filters for minimum length, long base64 blobs, **valid Turkish national ID numbers (TCKN)** and out-of-alphabet character ratio. Exact duplicates are removed with BLAKE2b-128 hashes. Output is a single-column (`text`) Parquet file (`zstd`/`snappy`/`gzip`) plus optional JSONL, along with a per-filter drop report. Pairs with **CommonCrawler** to build a Turkish web corpus end-to-end from Common Crawl.
+**ParqClean** is an interactive Python CLI that cleans text columns in large **Parquet** files or **Hugging Face datasets** for **LLM / NLP training**, with a focus on **Turkish**. It previews the schema, lets you pick and concatenate columns, then streams every row through: Unicode NFKC normalization, HTML stripping, mojibake repair (`ftfy` + re-decoding), and filters for minimum length, long base64 blobs, **valid Turkish national ID numbers (TCKN)** and out-of-alphabet character ratio. Exact duplicates are removed with BLAKE2b-128 hashes. Output is a single-column (`text`) Parquet file (`zstd`/`snappy`/`gzip`) plus optional JSONL, along with a per-filter drop report. Pairs with **[CommonCrawler](https://github.com/brs-aydin/commoncrawler)** to build a Turkish web corpus end-to-end from Common Crawl.
 
 ```bash
 pip install -r requirements.txt
