@@ -4,6 +4,7 @@
 ![Apache Arrow](https://img.shields.io/badge/PyArrow-Parquet-D22128?logo=apache&logoColor=white)
 ![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Datasets-FFD21E?logo=huggingface&logoColor=black)
 ![Dil](https://img.shields.io/badge/Odak-T%C3%BCrk%C3%A7e%20NLP-E30A17)
+![Lisans](https://img.shields.io/badge/Lisans-MIT-green)
 
 **ParqClean**, büyük **Parquet** dosyalarındaki veya **Hugging Face** veri setlerindeki metinleri; HTML'den arındıran, Unicode olarak normalize eden, bozuk karakter kodlamasını (mojibake) onaran, kişisel veri (TC Kimlik No) ve gürültü içeren satırları eleyen, tekrarları silen ve sonucu **LLM / NLP eğitimine hazır** tek kolonlu bir Parquet (ve isteğe bağlı JSONL) dosyası olarak yazan, interaktif bir Python komut satırı aracıdır.
 
@@ -29,6 +30,7 @@ Türkçe dil modeli (LLM) ön-eğitimi, ince ayar (fine-tuning) veya RAG için h
 - [Sınırlamalar](#sınırlamalar)
 - [Sık sorulan sorular](#sık-sorulan-sorular)
 - [English summary](#english-summary)
+- [Lisans](#lisans)
 
 ---
 
@@ -72,7 +74,7 @@ Sonuç: Tek bir `text` kolonundan oluşan, sıkıştırılmış, temiz bir Parqu
 
 ![ParqClean özet raporu: toplam, kabul edilen ve nedenine göre elenen satır sayıları](docs/screenshots/03-ozet.png)
 
-> Ekran görüntüleri gerçek bir çalıştırmadan alınmıştır: [CommonCrawler](#commoncrawler-ile-birlikte-kullanım) ile Common Crawl `CC-MAIN-2025-30` snapshot'ından çekilen 300 Türkçe sayfa bu araçla temizlenmiş; 297 satır kabul edilmiş, 1 satır base64 bloğu ve 2 satır alfabe dışı karakter oranı nedeniyle elenmiştir. Çıktı boyutu 1,06 MB'tan (snappy) 0,72 MB'a (zstd) inmiştir. Görsellerdeki telefon numarası ve e-posta adresleri gizlilik için maskelenmiştir.
+> Ekran görüntüleri gerçek bir çalıştırmadan alınmıştır: [CommonCrawler](#commoncrawler-ile-birlikte-kullanım) ile Common Crawl `CC-MAIN-2025-30` snapshot'ından çekilen 300 Türkçe sayfa bu araçla temizlenmiş; 298 satır kabul edilmiş, 1 satır base64 bloğu ve 1 satır alfabe dışı karakter oranı nedeniyle elenmiştir. Çıktı boyutu 1,09 MB'tan (snappy) 0,75 MB'a (zstd) inmiştir. Görsellerdeki telefon numarası ve e-posta adresleri gizlilik için maskelenmiştir.
 
 ---
 
@@ -114,7 +116,7 @@ Her satır için sırasıyla:
 ## Özellikler
 
 - 🔍 **Kolon önizleme & seçim:** Şemayı ve örnek satırları görüp hangi kolonların temizleneceğine siz karar verirsiniz.
-- 📁 **Esnek girdi:** Tek dosya, klasör (glob deseniyle alt klasör taraması), Hugging Face repo id'si veya URL'si.
+- 📁 **Esnek girdi:** Tek dosya, klasör, glob deseni (`data/**/*.parquet`), Hugging Face repo id'si veya URL'si.
 - 🧩 **Çoklu kolon birleştirme:** `title,text` gibi birden çok kolonu tek eğitim metnine dönüştürür.
 - 🧼 **Temizleme:** HTML etiketleri, `script`/`style` blokları, HTML varlıkları, fazla boşluklar.
 - 🔤 **Normalizasyon:** Unicode NFKC + mojibake onarımı (`ftfy` destekli, opsiyonel).
@@ -172,7 +174,7 @@ JSONL dosyasına UTF-8 BOM eklensin mi? (y/n) [varsayılan: n]:
 
 Ardından şema ve örnek satırlar gösterilir, kolon seçimi ve batch boyutu sorulur, işlem tamamlanınca özet basılır.
 
-> ⚠️ **Kolon seçiminde dikkat:** Varsayılan kolon listesi (`text,content,body,answer,…`) yalnızca bu kolonların **hepsi** dosyada varsa çalışır. Aksi hâlde `Geçersiz kolon adı` hatası alırsınız. Kendi kolonlarınızı isimle (`text` veya `title,text`) ya da şemada gösterilen numarayla (`0,2`) girmeniz önerilir.
+> 💡 **Kolon önerisi:** Varsayılan değer dosyanıza göre otomatik belirlenir: `text`, `content`, `body`, `answer`, `konu`, `topic`, `exam`, `sinav`, `title`, `headline`, `description` kolonlarından dosyada **bulunanlar** önerilir. Hiçbiri yoksa ilk metin (string) kolonu önerilir. Geçersiz bir kolon girerseniz araç mevcut kolonları listeleyip tekrar sorar.
 
 ---
 
@@ -181,14 +183,13 @@ Ardından şema ve örnek satırlar gösterilir, kolon seçimi ve batch boyutu s
 | Girdi | Örnek | Açıklama |
 | --- | --- | --- |
 | Tek dosya | `data/train.parquet` | Doğrudan okunur |
-| Klasör | `data/` | İçinde ikinci sorudaki glob deseni (varsayılan `**/*.parquet`, yani tüm alt klasörler) ile arama yapılır; eşleşen tüm dosyalar tek veri seti gibi işlenir |
+| Klasör | `data/` | İçinde ikinci sorudaki glob deseni (varsayılan `**/*.parquet`, yani tüm alt klasörler) ile arama yapılır |
+| Glob | `data/**/*.parquet` | Eşleşen tüm dosyalar tek veri seti gibi işlenir |
 | Hugging Face repo id | `kullanici/veri-seti` | `huggingface_hub` ile yerel önbelleğe indirilir |
 | Hugging Face URL | `https://huggingface.co/datasets/kullanici/veri-seti` | Repo id'ye çevrilip indirilir |
 | `hf://` yolu | `hf://datasets/kullanici/veri-seti` | Repo id'ye çevrilip indirilir |
 
 Birden çok dosya verildiğinde şema önizlemesi **ilk dosyadan** yapılır; seçilen kolonların tüm dosyalarda bulunması gerekir.
-
-> ⚠️ **Glob'u doğrudan girdi olarak vermeyin.** `data/*.parquet` gibi bir desen ilk soruya yazılırsa araç bunu Hugging Face repo id'si olarak yorumlar. Birden çok dosya için **klasörü** girin ve deseni ikinci soruda belirtin (ör. klasör: `data`, desen: `train-*.parquet`).
 
 ---
 
@@ -220,7 +221,7 @@ Birden çok dosya verildiğinde şema önizlemesi **ilk dosyadan** yapılır; se
 **JSONL** (`clean.jsonl`), satır başına bir JSON nesnesi:
 
 ```json
-{"text":"Temizlenmiş metin burada yer alır..."}
+{"text": "Temizlenmiş metin burada yer alır..."}
 ```
 
 Çıktıyı Python'da okumak için:
@@ -254,7 +255,7 @@ flowchart LR
 ```
 
 1. CommonCrawler ile `out/CC-MAIN-2025-30_tr/` altına Türkçe shard'lar üretin.
-2. ParqClean'de girdi olarak `out/CC-MAIN-2025-30_tr` klasörünü verin (glob desenini varsayılan bırakın), kolon olarak `text` seçin.
+2. ParqClean'de girdi olarak `out/CC-MAIN-2025-30_tr` klasörünü (veya `out/CC-MAIN-2025-30_tr/*.parquet` desenini) verin; kolon önerisi otomatik olarak `text` gelir.
 3. Ortaya çıkan `clean.parquet` doğrudan eğitime hazırdır.
 
 ---
@@ -263,7 +264,6 @@ flowchart LR
 
 - **Çok fazla satır `outside_ratio` nedeniyle eleniyor:** Web verisinde İngilizce kelimeler ve `q`, `w`, `x` harfleri yaygındır. Eşiği `0.1`–`0.2` aralığına çekin veya `INITIAL_ALPHABET`'e bu harfleri ekleyin.
 - **Kısa veri seti (soru-cevap, başlık, tweet):** Minimum uzunluğu `20`–`50` yapın.
-- **`Geçersiz kolon adı` hatası:** Varsayılan kolon listesini değil, şemada görünen kendi kolonlarınızı girin.
 - **`huggingface_hub yüklü değil`:** `pip install -U huggingface_hub` çalıştırın. Özel (gated) veri setleri için önce `huggingface-cli login` yapın.
 - **Bellek yetmiyor:** Okuma batch boyutunu küçültün (ör. `2048`). Tekrar silme için tutulan hash kümesi satır başına yaklaşık 16 bayt + Python ek yükü kadar yer kaplar.
 - **Excel'de JSONL'de Türkçe karakterler bozuk:** BOM seçeneğini `y` yapın.
@@ -319,9 +319,16 @@ python parq-cleaner.py
 parqclean/
 ├── parq-cleaner.py     # Interaktif temizleme aracı
 ├── requirements.txt    # Bağımlılıklar
+├── LICENSE             # MIT lisansı
 ├── docs/screenshots/   # README ekran görüntüleri
 └── README.md
 ```
+
+---
+
+## Lisans
+
+[MIT](LICENSE) lisansı ile dağıtılır. Ticari kullanım dahil serbestçe kullanabilir, değiştirebilir ve dağıtabilirsiniz; tek koşul lisans ve telif bildiriminin korunmasıdır.
 
 ---
 

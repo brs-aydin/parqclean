@@ -15,6 +15,7 @@ import sys
 import glob
 import unicodedata
 import hashlib
+import json
 from html import unescape
 from typing import Tuple, Set, Optional, Iterator, List, Sequence
 
@@ -35,6 +36,13 @@ except Exception:
 import pyarrow as pa
 import pyarrow.dataset as ds
 import pyarrow.parquet as pq
+
+# Windows'ta (cp1252/cp1254 konsol veya dosyaya yönlendirme) Türkçe karakterlerde çökmesin
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 # -------- Initial alphabet (TR + noktalama + rakam + boşluk) --------
 TURKISH_LETTERS = (
@@ -157,6 +165,10 @@ def resolve_input_to_local_root(input_hint: str) -> str:
     if os.path.exists(input_hint):
         return os.path.abspath(input_hint)
 
+    # Glob deseni (ör. data/**/*.parquet): HF repo id'si sanılmasın, olduğu gibi genişletilsin
+    if ("*" in input_hint) or ("?" in input_hint):
+        return input_hint
+
     is_hf = (
         input_hint.startswith("https://huggingface.co/datasets/")
         or input_hint.startswith("hf://datasets/")
@@ -234,6 +246,25 @@ def preview_schema_and_samples(first_file: str, sample_rows: int = 5) -> List[st
     if table.num_rows > limit:
         print(f"... ({table.num_rows - limit} satır daha var)")
     return names
+
+DEFAULT_TEXT_COLUMN_CANDIDATES = (
+    "text", "content", "body", "answer", "konu", "topic",
+    "exam", "sinav", "title", "headline", "description",
+)
+
+def suggest_default_columns(first_file: str, names: List[str]) -> str:
+    """
+    Varsayılan kolon önerisi: bilinen metin kolonlarından dosyada bulunanlar.
+    Hiçbiri yoksa ilk string kolon, o da yoksa ilk kolon.
+    """
+    present = [c for c in DEFAULT_TEXT_COLUMN_CANDIDATES if c in names]
+    if present:
+        return ",".join(present)
+    schema = pq.ParquetFile(first_file).schema_arrow
+    for f in schema:
+        if pa.types.is_string(f.type) or pa.types.is_large_string(f.type):
+            return f.name
+    return names[0] if names else ""
 
 def parse_column_selection(user_input: str, names: List[str]) -> List[str]:
     """
@@ -361,8 +392,8 @@ def process_parquet(
             if jsonlf is not None:
                 # satır başına JSON
                 for s in cleaned_rows:
-                    j = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
-                    jsonlf.write(f"{{\"text\":\"{j}\"}}\n")
+                    # json.dumps tüm kontrol karakterlerini doğru kaçışlar; Türkçe karakterler okunur kalır
+                    jsonlf.write(json.dumps({"text": s}, ensure_ascii=False) + "\n")
 
     finally:
         if writer is not None:
@@ -408,10 +439,17 @@ def main():
 
     # 3) Şema & örnek göster, kolonları seçtir
     names = preview_schema_and_samples(files[0], sample_rows=5)
-    default_candidates = "text,content,body,answer,konu,topic,exam,sinav,title,headline,description"
+    default_cols = suggest_default_columns(files[0], names)
     print("\nİpucu: Numara veya isimle seçim yapabilirsin. Örn: 'answer,topic' ya da '1,3'")
-    sel_inp = ask(f"Seçilecek kolon(lar) (virgülle):", default_candidates)
-    selected_cols = parse_column_selection(sel_inp, names)
+    while True:
+        sel_inp = ask("Seçilecek kolon(lar) (virgülle)", default_cols)
+        try:
+            selected_cols = parse_column_selection(sel_inp, names)
+            if selected_cols:
+                break
+            print("[!] En az bir kolon seçmelisin.")
+        except ValueError as e:
+            print(f"[!] {e}. Mevcut kolonlar: {', '.join(names)}")
     print(f"Seçilen kolonlar: {selected_cols}")
 
     # 4) Batch iteratörü: seçilen kolonlardan metin oluştur
